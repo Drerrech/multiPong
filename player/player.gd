@@ -20,10 +20,10 @@ var _slow_left = 0.0
 func _ready() -> void:
 	add_to_group("players")
 	paddle.modulate = Config.player_color(color_id)
-	$OwnMarker.visible = is_multiplayer_authority()
-	$OwnMarker.modulate = paddle.modulate
 	if is_multiplayer_authority():
 		z_index = 1 # draw your own paddle above the others
+		# and thicker, it sticks out below them. Only looks, the top stays the same.
+		paddle.size.y = Config.PADDLE_HEIGHT * Config.PADDLE_OWN_THICKNESS / paddle.scale.y
 
 func _physics_process(delta: float) -> void:
 	# owner only - synced

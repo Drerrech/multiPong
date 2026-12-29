@@ -1,8 +1,8 @@
 extends Ball
-# Needs several overlapping paddles to deflect, but flies straight through blocks
-# and spawns a ball for every player each time it is deflected.
+# Needs several overlapping paddles to deflect, and only once. After that it flies
+# through every block, sometimes spawning a ball for each player, until it comes back down.
 
-var _pierce_left = Config.WHITE_BALL_PIERCE
+var _powered = false # server only, true once it was deflected
 var _trail: Array[Vector2] = [] # past positions, oldest first
 
 # looks only, every peer builds the trail from the positions it sees
@@ -30,15 +30,22 @@ func can_deflect() -> Array:
 
 func on_deflected(paddles: Array) -> void:
 	Main.sounds.play("white", paddles)
-	_pierce_left = Config.WHITE_BALL_PIERCE
-	# the reward for working together: one ball for everybody
-	for p in Main.game.get_players():
-		Main.game.spawn_ball(p.color_id, position, Vector2.UP.rotated(deg_to_rad(randf_range(-60, 60))))
+	_powered = true
 
 func on_block_hit(block: Block) -> bool:
+	if not _powered:
+		return super(block)
 	block.destroy()
-	if _pierce_left > 0:
-		_pierce_left -= 1
-		add_collision_exception_with(block) # lit TNT is still there, fly through it
-		return false
-	return true
+	add_collision_exception_with(block) # lit TNT is still there, fly through it
+	if block.is_destroyed() and randf() < Config.WHITE_SPAWN_CHANCE:
+		for p in Main.game.get_players():
+			Main.game.spawn_ball(p.color_id, position, Vector2.from_angle(randf() * TAU))
+	return false
+
+func _check_paddles() -> void:
+	if not _powered:
+		super()
+	elif velocity.y > 0 and position.y + Config.BALL_RADIUS >= Config.PADDLE_TOP:
+		# only one deflection, it is used up when it comes back
+		Main.effects.rpc_burst.rpc(position, Color.WHITE)
+		queue_free()

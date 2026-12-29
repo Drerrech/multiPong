@@ -50,6 +50,9 @@ func destroy() -> void:
 	on_destroyed()
 	queue_free()
 
+func is_destroyed() -> bool:
+	return _destroyed
+
 func on_destroyed() -> void:
 	pass
 
