@@ -1,13 +1,16 @@
 extends Ball
-# Needs several overlapping paddles to deflect, and only once. After that it flies
-# through every block, sometimes spawning a ball for each player, until it comes back down.
+# Needs several overlapping paddles to deflect. Before the first hit it is a normal
+# ball. After that it is charged: it has a trail, flies through every block and spawns
+# a ball for each player from every block it destroys, until it is used up.
 
-var _powered = false # server only, true once it was deflected
+var _spawned = 0
 var _trail: Array[Vector2] = [] # past positions, oldest first
 
 # looks only, every peer builds the trail from the positions it sees
 func _process(delta: float) -> void:
 	super(delta)
+	$Glow.visible = true # always glows, the trail shows that it is charged
+	if not charged: return
 	if _trail.is_empty():
 		_trail.append(position)
 	# fill in evenly, so the trail looks the same at any frame rate or ping
@@ -30,22 +33,21 @@ func can_deflect() -> Array:
 
 func on_deflected(paddles: Array) -> void:
 	Main.sounds.play("white", paddles)
-	_powered = true
+	charged = true
 
 func on_block_hit(block: Block) -> bool:
-	if not _powered:
+	if not charged:
 		return super(block)
 	block.destroy()
 	add_collision_exception_with(block) # lit TNT is still there, fly through it
-	if block.is_destroyed() and randf() < Config.WHITE_SPAWN_CHANCE:
-		for p in Main.game.get_players():
-			Main.game.spawn_ball(p.color_id, position, Vector2.from_angle(randf() * TAU))
+	if block.is_destroyed():
+		_spawn_balls()
 	return false
 
-func _check_paddles() -> void:
-	if not _powered:
-		super()
-	elif velocity.y > 0 and position.y + Config.BALL_RADIUS >= Config.PADDLE_TOP:
-		# only one deflection, it is used up when it comes back
+func _spawn_balls() -> void:
+	for p in Main.game.get_players():
+		Main.game.spawn_ball(p.color_id, position, Vector2.from_angle(randf() * TAU))
+		_spawned += 1
+	if _spawned >= Config.WHITE_SPAWN_TOTAL:
 		Main.effects.rpc_burst.rpc(position, Color.WHITE)
 		queue_free()

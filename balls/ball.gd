@@ -8,7 +8,7 @@ extends CharacterBody2D
 # set on spawn, synced
 @export var color_id: int = 0
 @export var held_by: int = 0 # id of the player whose paddle it sits on, 0 = flying
-# synced, true after its player hit it with the white overlap section
+# synced, true after it was hit with the white overlap section
 @export var charged: bool = false
 
 var _hold_left = Config.BALL_HOLD_TIME
@@ -59,6 +59,7 @@ func _move(motion: Vector2) -> void:
 			bounce = on_block_hit(col.get_collider())
 		else:
 			Main.sounds.play("wall")
+		if is_queued_for_deletion(): return
 		if bounce:
 			velocity = velocity.bounce(col.get_normal())
 			motion = motion.bounce(col.get_normal())
