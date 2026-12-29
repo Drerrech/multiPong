@@ -29,12 +29,13 @@ const BALL_HOLD_TIME = 1.0 # how long a new ball sits on the paddle
 const BALL_MAX_ANGLE = 60.0 # degrees from straight up when hitting the paddle edge
 const WHITE_BALL_CHANCE = 0.25
 const WHITE_BALL_PIERCE = 4
+const CHARGED_SPAWN_CHANCE = 0.2 # per block hit by a charged ball
 const WHITE_TRAIL_LENGTH = 16 # number of ghosts
 const WHITE_TRAIL_SPACING = 9.0 # pixels between them
 
 # blocks
 const BLOCK_STEP = Vector2(90, 48)
-const BLOCK_TOP = 100.0 # center of the first row
+const BLOCK_TOP = 172.0 # center of the first row
 const BLOCK_SLIDE_TIME = 0.8
 const BLOCK_SCORE = 10
 const TNT_FUSE_TIME = 1.5 # a second hit explodes it right away
@@ -42,7 +43,7 @@ const TNT_FUSE_TIME = 1.5 # a second hit explodes it right away
 # extra life
 const HEART_BOUNCES = 3 # needed before it can be caught
 const HEART_GRAVITY = 500.0
-const HEART_SPEED = 480.0 # bounces about 230 pixels high, stays below the blocks
+const HEART_SPEED = 425.0 # bounces about 180 pixels high, stays below the blocks
 
 # sound, in decibels
 const SOUND_VOLUME_DB = -4.0

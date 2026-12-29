@@ -119,6 +119,23 @@ func remove_player(id: int) -> void:
 		if "color_id" in node and node.color_id == player.color_id:
 			node.color_id = others.pick_random().color_id
 
+# --- spawning flying balls, server only ---
+
+func spawn_ball(color_id: int, pos: Vector2, direction: Vector2) -> void:
+	Main.m_spawner.rpc_spawn.rpc_id(1, {
+		"type": "ball_white" if color_id == Config.WHITE else "ball_normal",
+		"pos": pos,
+		"color_id": color_id,
+		"velocity": direction * ball_speed(),
+	})
+
+# A player color that has no ball on the field, or any color if none is missing.
+func pick_missing_color() -> int:
+	var all = get_players().map(func(p): return p.color_id)
+	var present = _alive("balls").map(func(b): return b.color_id)
+	var missing = all.filter(func(c): return not c in present)
+	return all.pick_random() if missing.is_empty() else missing.pick_random()
+
 # --- helpers, work on every peer ---
 
 func ball_speed() -> float:
@@ -171,6 +188,14 @@ func overlap_zones() -> Array[Vector2]:
 		elif was_enough and depth < required and edge[0] > start:
 			zones.append(Vector2(start, edge[0]))
 	return zones
+
+# The paddles forming the white section that [x - reach, x + reach] touches, if any.
+func overlapping_paddles(x: float, reach: float) -> Array:
+	for zone in overlap_zones():
+		if x + reach >= zone.x and x - reach <= zone.y:
+			# those that cover the point of the section closest to x
+			return paddles_touching(clamp(x, zone.x, zone.y), 0.0)
+	return []
 
 func _alive(group: String) -> Array:
 	return get_tree().get_nodes_in_group(group).filter(func(n): return not n.is_queued_for_deletion())

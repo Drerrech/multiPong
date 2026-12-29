@@ -1,5 +1,6 @@
 extends Ball
-# Needs several overlapping paddles to deflect, but flies straight through blocks.
+# Needs several overlapping paddles to deflect, but flies straight through blocks
+# and spawns a ball for every player each time it is deflected.
 
 var _pierce_left = Config.WHITE_BALL_PIERCE
 var _trail: Array[Vector2] = [] # past positions, oldest first
@@ -25,16 +26,14 @@ func _draw() -> void:
 			false, Color(1, 1, 1, 0.2 * strength))
 
 func can_deflect() -> Array:
-	var reach = Config.BALL_RADIUS + Config.PADDLE_FORGIVENESS
-	for zone in Main.game.overlap_zones():
-		if position.x + reach >= zone.x and position.x - reach <= zone.y:
-			# the paddles that form the zone at the point closest to the ball
-			return Main.game.paddles_touching(clamp(position.x, zone.x, zone.y), 0.0)
-	return []
+	return Main.game.overlapping_paddles(position.x, Config.BALL_RADIUS + Config.PADDLE_FORGIVENESS)
 
 func on_deflected(paddles: Array) -> void:
 	Main.sounds.play("white", paddles)
 	_pierce_left = Config.WHITE_BALL_PIERCE
+	# the reward for working together: one ball for everybody
+	for p in Main.game.get_players():
+		Main.game.spawn_ball(p.color_id, position, Vector2.UP.rotated(deg_to_rad(randf_range(-60, 60))))
 
 func on_block_hit(block: Block) -> bool:
 	block.destroy()
