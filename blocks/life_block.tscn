@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://blocks/plain_block.tscn" id="1"]
+[ext_resource type="Script" path="res://blocks/life_block.gd" id="2"]
+[ext_resource type="Texture2D" path="res://textures/block_life.png" id="3"]
+
+[node name="life_block" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Sprite" parent="." index="1"]
+texture = ExtResource("3")

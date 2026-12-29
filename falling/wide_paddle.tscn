@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://falling/wide_paddle.gd" id="1"]
+[ext_resource type="Texture2D" path="res://textures/falling_wide.png" id="2"]
+
+[sub_resource type="SceneReplicationConfig" id="sync"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="wide_paddle" type="Node2D"]
+script = ExtResource("1")
+speed = 220.0
+half_width = 22.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+modulate = Color(0.45, 0.7, 0.72, 1)
+scale = Vector2(3, 3)
+texture = ExtResource("2")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("sync")

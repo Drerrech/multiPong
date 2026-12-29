@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="main"]
+[ext_resource type="Script" path="res://game.gd" id="game"]
+[ext_resource type="Script" path="res://multiplayer_spawner.gd" id="spawner"]
+[ext_resource type="Script" path="res://effects.gd" id="effects"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="hud"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://textures/heart.png" id="heart"]
+[ext_resource type="Script" path="res://sounds.gd" id="sounds"]
+
+[sub_resource type="SceneReplicationConfig" id="game_sync"]
+properties/0/path = NodePath(".:score")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:lives")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:wave")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath(".:message")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(100, 1000)
+
+[sub_resource type="RectangleShape2D" id="top"]
+size = Vector2(1480, 100)
+
+[node name="main" type="Node"]
+script = ExtResource("main")
+
+[node name="Game" type="Node" parent="."]
+script = ExtResource("game")
+
+[node name="StateSync" type="MultiplayerSynchronizer" parent="Game"]
+replication_config = SubResource("game_sync")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../World")
+script = ExtResource("spawner")
+
+[node name="Arena" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Left" type="CollisionShape2D" parent="Arena"]
+position = Vector2(-50, 360)
+shape = SubResource("side")
+
+[node name="Right" type="CollisionShape2D" parent="Arena"]
+position = Vector2(1330, 360)
+shape = SubResource("side")
+
+[node name="Top" type="CollisionShape2D" parent="Arena"]
+position = Vector2(640, -2)
+shape = SubResource("top")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Effects" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("effects")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("sounds")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("hud")
+
+[node name="Bar" type="ColorRect" parent="Hud"]
+offset_right = 1280.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.075, 0.07, 0.09, 1)
+
+[node name="Score" type="Label" parent="Hud"]
+offset_left = 20.0
+offset_top = 0.0
+offset_right = 420.0
+offset_bottom = 48.0
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Wave" type="Label" parent="Hud"]
+offset_left = 440.0
+offset_top = 0.0
+offset_right = 840.0
+offset_bottom = 48.0
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Message" type="Label" parent="Hud"]
+offset_left = 140.0
+offset_top = 330.0
+offset_right = 1140.0
+offset_bottom = 430.0
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Lives" type="HBoxContainer" parent="Hud"]
+offset_left = 1163.0
+offset_top = 12.0
+offset_right = 1260.0
+offset_bottom = 36.0
+theme_override_constants/separation = 8
+
+[node name="Heart1" type="TextureRect" parent="Hud/Lives"]
+custom_minimum_size = Vector2(27, 24)
+layout_mode = 2
+texture = ExtResource("heart")
+stretch_mode = 0
+expand_mode = 1
+
+[node name="Heart2" type="TextureRect" parent="Hud/Lives"]
+custom_minimum_size = Vector2(27, 24)
+layout_mode = 2
+texture = ExtResource("heart")
+stretch_mode = 0
+expand_mode = 1
+
+[node name="Heart3" type="TextureRect" parent="Hud/Lives"]
+custom_minimum_size = Vector2(27, 24)
+layout_mode = 2
+texture = ExtResource("heart")
+stretch_mode = 0
+expand_mode = 1
+
+[node name="Menu" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Background" type="ColorRect" parent="Menu"]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.11, 0.1, 0.13, 1)
+
+[node name="Box" type="VBoxContainer" parent="Menu"]
+offset_left = 440.0
+offset_top = 180.0
+offset_right = 840.0
+offset_bottom = 540.0
+theme = ExtResource("theme")
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="Menu/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 63
+text = "MULTIPONG"
+horizontal_alignment = 1
+
+[node name="Server" type="Button" parent="Menu/Box"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "SERVER"
+
+[node name="Ip" type="LineEdit" parent="Menu/Box"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "127.0.0.1"
+placeholder_text = "SERVER IP"
+alignment = 1
+
+[node name="Client" type="Button" parent="Menu/Box"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "JOIN"
+
+[node name="Status" type="Label" parent="Menu/Box"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Menu/Box/Server" to="." method="_on_server_pressed"]
+[connection signal="pressed" from="Menu/Box/Client" to="." method="_on_client_pressed"]

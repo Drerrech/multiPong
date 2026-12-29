@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://falling/falling_brick.gd" id="1"]
+[ext_resource type="Texture2D" path="res://textures/falling_brick.png" id="2"]
+
+[sub_resource type="SceneReplicationConfig" id="sync"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="falling_brick" type="Node2D"]
+script = ExtResource("1")
+speed = 300.0
+half_width = 15.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+modulate = Color(0.6, 0.55, 0.5, 1)
+scale = Vector2(3, 3)
+texture = ExtResource("2")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("sync")

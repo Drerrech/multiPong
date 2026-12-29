@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://blocks/block.gd" id="1"]
+[ext_resource type="Texture2D" path="res://textures/block_plain.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(84, 42)
+
+[node name="block" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(3, 3)
+texture = ExtResource("2")
